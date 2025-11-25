@@ -24,9 +24,7 @@ classifiers = [
 ]
 dependencies = [
     # MIDI communication libraries
-    "pimidipy>=1.0.0",  # Primary MIDI library per requirements
-    "mido>=1.2.10",     # Alternative MIDI library for flexibility
-    "python-rtmidi>=1.4.9",  # MIDI I/O backend
+    "pimidipy>=0.1.0",  # Primary MIDI library per requirements
     
     # Push 2 integration
     "push2python>=1.0.0",  # Push 2 hardware integration
