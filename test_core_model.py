@@ -112,8 +112,8 @@ def test_clip_and_track():
     print(f"Clip status: {clip.get_playback_info()}")
     
     # Test track with device
-    track = Track.create_bass_track("Test Bass")
-    print(f"Bass track: {track}")
+    track = Track.create_melodic_track("Test Melodic")
+    print(f"Melodic track: {track}")
     
     # Test clip management on track
     track.trigger_clip(0)

@@ -262,11 +262,11 @@ class Track:
         return track
 
     @classmethod
-    def create_melodic_track(cls, name: str = "Synth", track_number: int = 2) -> 'Track':
-        """Create a synthesizer track"""
+    def create_melodic_track(cls, name: str = "Melodic", track_number: int = 2) -> 'Track':
+        """Create a melodic track"""
         device = Device.create_synthesizer(f"{name} Device", channel=2)
         track = cls(name=name, device=device, track_number=track_number)
-        track.track_type = "synth"
+        track.track_type = "melodic"
         track.color = "green"
         
         return track

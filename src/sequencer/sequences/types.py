@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 from typing import List, Dict, Any
 from dataclasses import dataclass
 from ..core.step import Step
+from ..core.note import Note
 
 
 @dataclass
@@ -77,7 +78,6 @@ class StandardSequenceType(SequenceType):
             
             # Add a note if specified
             if 'note' in kwargs:
-                from ..core.note import Note
                 note = kwargs['note']
                 if isinstance(note, int):
                     note = Note(note, kwargs.get('velocity', self.velocity))
@@ -139,7 +139,6 @@ class EuclideanSequenceType(SequenceType):
             
             # Add a note if this step should trigger
             if should_trigger and 'note' in kwargs:
-                from ..core.note import Note
                 note = kwargs['note']
                 if isinstance(note, int):
                     note = Note(note, kwargs.get('velocity', self.velocity))
@@ -259,7 +258,6 @@ class VectorSequenceType(SequenceType):
             )
             
             if should_trigger and 'note' in kwargs:
-                from ..core.note import Note
                 note = kwargs['note']
                 if isinstance(note, int):
                     note = Note(note, kwargs.get('velocity', self.velocity))
@@ -321,7 +319,6 @@ class DrumSequenceType(SequenceType):
             step = Step(length=1.0, gate_length=kwargs.get('gate_length', 0.3))
             
             # Add drum notes based on patterns
-            from ..core.note import Note
             
             if kick_pattern[i]:
                 # Kick drum - low frequency (note 36 in GM)
