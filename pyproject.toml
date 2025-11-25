@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "YAPS"
+version = "0.1.0"
+description = "A clip-based MIDI sequencer written in Python"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+    {name = "Jason Birchler", email = "jasonbirchler@gmail.com"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    # MIDI communication libraries
+    "pimidipy>=1.0.0",  # Primary MIDI library per requirements
+    "mido>=1.2.10",     # Alternative MIDI library for flexibility
+    "python-rtmidi>=1.4.9",  # MIDI I/O backend
+    
+    # Push 2 integration
+    "push2python>=1.0.0",  # Push 2 hardware integration
+    
+    # JSON handling for session files
+    "orjson>=3.9.0",   # Fast JSON processing for session save/load
+    
+    # Mathematical utilities for sequencing algorithms
+    "numpy>=1.24.0",   # For Euclidean and advanced sequencing
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=6.0",
+    "pytest-asyncio>=0.21.0",  # For async MIDI testing
+    "pytest-mock>=3.11.0",     # For mocking MIDI devices
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "mypy>=1.5.0",
+    "coverage>=7.0.0",         # For test coverage
+]
+
+[project.urls]
+"Homepage" = "https://github.com/yourusername/my-project"
+"Bug Tracker" = "https://github.com/yourusername/my-project/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
