@@ -4,11 +4,12 @@ Hardware integration layer - coordinates MIDI communication and Push 2 control
 
 from typing import List, Dict, Any, Callable
 from dataclasses import dataclass
-from sequencer.midi.pimidi import PimidiManager
-from sequencer.core.port import MidiMessage
+from sequencer.midi.port_manager import PortManager
+from sequencer.midi.push2_port import Push2Port
+from sequencer.midi.midi_port import MidiPort
+from sequencer.core.port import MidiMessage, PortDirection
 from sequencer.core.session import Session
 from sequencer.core.track import Track
-from push2 import Push2Manager
 
 
 @dataclass
@@ -29,9 +30,8 @@ class HardwareIntegration:
         self.session = session
         self.config = config or HardwareConfig()
         
-        # Hardware managers
-        self.pimidi_manager = PimidiManager()
-        self.push2_manager = Push2Manager()
+        # Hardware manager
+        self.port_manager = PortManager()
         
         # Hardware state
         self.is_initialized = False
@@ -53,7 +53,7 @@ class HardwareIntegration:
         """Initialize hardware integration"""
         try:
             # Discover available MIDI ports
-            self.pimidi_manager.discover_ports()
+            self.port_manager.discover_ports()
             
             # Set up hardware connections
             if self.config.use_push2:
@@ -73,14 +73,13 @@ class HardwareIntegration:
         """Set up Push 2 integration"""
         try:
             # Connect to Push 2
-            if self.push2_manager.connect():
+            push2_port = self.port_manager.connect_push2()
+            if push2_port:
                 self.push2_connected = True
                 
                 # Set up Push 2 control callbacks
-                push2_port = self.push2_manager.get_port()
-                if push2_port:
-                    push2_port.add_message_callback(self._handle_push2_message)
-                    push2_port.add_pad_callback(self._handle_push2_pad)
+                push2_port.add_message_callback(self._handle_push2_message)
+                push2_port.add_pad_callback(self._handle_push2_pad)
                 
                 print("Push 2 connected successfully")
             else:
@@ -90,7 +89,7 @@ class HardwareIntegration:
             print(f"Error setting up Push 2 integration: {e}")
     
     def _setup_pimidi_integration(self) -> None:
-        """Set up pimidi integration"""
+        """Set up MIDI integration"""
         try:
             # Set up generic MIDI ports
             self._setup_midi_ports()
@@ -113,7 +112,10 @@ class HardwareIntegration:
             success = True
             
             if self.config.use_push2 and not self.push2_connected:
-                success &= self.push2_manager.connect()
+                push2_port = self.port_manager.connect_push2()
+                success &= (push2_port is not None)
+                if push2_port:
+                    self.push2_connected = True
             
             # Connect other MIDI devices
             if self.config.use_pimidi:
@@ -134,9 +136,9 @@ class HardwareIntegration:
         try:
             success = True
             
-            if self.push2_connected:
-                success &= self.push2_manager.disconnect()
-                self.push2_connected = False
+            # Close all ports
+            self.port_manager.close_all_ports()
+            self.push2_connected = False
             
             # Disconnect MIDI devices
             for track in self.session.tracks:
@@ -156,7 +158,7 @@ class HardwareIntegration:
             return
         
         try:
-            push2_port = self.push2_manager.get_port()
+            push2_port = self.port_manager.get_push2_port()
             if push2_port:
                 self._update_push2_display()
                 self._update_push2_leds()
@@ -166,7 +168,7 @@ class HardwareIntegration:
     
     def _update_push2_display(self) -> None:
         """Update Push 2 display with session information"""
-        push2_port = self.push2_manager.get_port()
+        push2_port = self.port_manager.get_push2_port()
         if not push2_port:
             return
         
@@ -196,7 +198,7 @@ class HardwareIntegration:
     
     def _update_push2_leds(self) -> None:
         """Update Push 2 LEDs based on session state"""
-        push2_port = self.push2_manager.get_port()
+        push2_port = self.port_manager.get_push2_port()
         if not push2_port:
             return
         
@@ -313,7 +315,7 @@ class HardwareIntegration:
             if step:
                 step.is_enabled = not step.is_enabled
                 # Update LED
-                self._update_step_sequencer_leds(self.push2_manager.get_port())
+                self._update_step_sequencer_leds(self.port_manager.get_push2_port())
     
     def _handle_drum_pad(self, x: int, y: int, velocity: int) -> None:
         """Handle pad input for drum pad mode"""
@@ -446,5 +448,5 @@ class HardwareIntegration:
             "selected_track": self.selected_track,
             "selected_clip": self.selected_clip,
             "push2_pad_mode": self.config.push2_pad_mode,
-            "available_midi_ports": len(self.pimidi_manager.available_ports)
+            "available_midi_ports": len(self.port_manager.available_midi_ports)
         }
