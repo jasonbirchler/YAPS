@@ -18,11 +18,11 @@ from typing import List, Optional
 # Add src to path for imports
 sys.path.insert(0, 'src')
 
-from sequencer.midi.pimidi.port import PimidiPort, PimidiPortInfo, PimidiManager
+from sequencer.midi.pimidi.port import MidiPort, MidiPortInfo, PimidiManager
 from sequencer.core.port import PortDirection, MidiMessage, MidiMessageType
 
 
-def print_midi_ports(ports: List[PimidiPortInfo]) -> None:
+def print_midi_ports(ports: List[MidiPortInfo]) -> None:
     """Print available MIDI ports with numbering"""
     print("\nAvailable MIDI Output Ports:")
     print("-" * 50)
@@ -43,7 +43,7 @@ def print_midi_ports(ports: List[PimidiPortInfo]) -> None:
         print()
 
 
-def select_port(ports: List[PimidiPortInfo]) -> Optional[PimidiPortInfo]:
+def select_port(ports: List[MidiPortInfo]) -> Optional[MidiPortInfo]:
     """Allow user to select a MIDI port"""
     output_ports = [p for p in ports if p.is_output]
     
@@ -69,7 +69,7 @@ def select_port(ports: List[PimidiPortInfo]) -> Optional[PimidiPortInfo]:
             print("Please enter a valid number or 'q' to quit")
 
 
-def send_test_sequence(port: PimidiPort) -> bool:
+def send_test_sequence(port: MidiPort) -> bool:
     """Send a test sequence of notes"""
     print("\nSending test note sequence...")
     print("This will play a simple ascending chromatic scale")
@@ -129,7 +129,7 @@ def send_test_sequence(port: PimidiPort) -> bool:
         return False
 
 
-def send_chord_test(port: PimidiPort) -> bool:
+def send_chord_test(port: MidiPort) -> bool:
     """Send a chord test to verify polyphony"""
     print("\nSending chord test...")
     print("Playing a C major chord (C-E-G)")

@@ -18,7 +18,7 @@ from sequencer.core.port import Port, PortDirection, MidiMessage, MidiMessageTyp
 pimidipy = PimidiPy()
 
 @dataclass
-class PimidiPortInfo:
+class MidiPortInfo:
     """Information about an available pimidi port"""
 
     name: str
@@ -29,7 +29,7 @@ class PimidiPortInfo:
     model: str = ""
 
 
-class PimidiPort(Port):
+class MidiPort(Port):
     """Real MIDI port implementation using pimidipy"""
 
     def __init__(self, name: str, direction: PortDirection, device_id: str = None):
@@ -46,12 +46,12 @@ class PimidiPort(Port):
                 self.pimidi_port.add_callback(self._handle_pimidi_message)
             elif self.direction == PortDirection.OUTPUT:
                 self.pimidi_port = pimidipy.open_output(self.device_id)
-            else:  # BIDIRECTIONAL
-                # Create separate input and output ports
+            else:  # BOTH
                 self.pimidi_port = {
                     "input": pimidipy.open_input(self.device_id),
                     "output": pimidipy.open_output(self.device_id),
                 }
+                self.pimidi_port["input"].add_callback(self._handle_pimidi_message)
                 self.pimidi_port["input"].add_callback(self._handle_pimidi_message)
 
             self.is_open = True
@@ -105,8 +105,8 @@ class PimidiPort(Port):
 
         try:
             # Convert our MidiMessage to pimidi format
-            if self.direction in (PortDirection.OUTPUT, PortDirection.BIDIRECTIONAL):
-                # Handle BIDIRECTIONAL output
+            if self.direction in (PortDirection.OUTPUT, PortDirection.BOTH):
+                # Handle BOTH or OUTPUT direction
                 output_port = (
                     self.pimidi_port["output"]
                     if isinstance(self.pimidi_port, dict)
@@ -189,7 +189,7 @@ class PimidiPort(Port):
             print(f"Error handling pimidi message: {e}")
 
     @classmethod
-    def get_available_ports(cls) -> List[PimidiPortInfo]:
+    def get_available_ports(cls) -> List[MidiPortInfo]:
         """Get list of available pimidi ports"""
         try:
             ports = []
@@ -198,7 +198,7 @@ class PimidiPort(Port):
             input_ports = pimidipy.list_ports(PortDirection.INPUT)
             for port_info in input_ports:
                 ports.append(
-                    PimidiPortInfo(
+                    MidiPortInfo(
                         name=port_info.port_name,
                         device_id=str(port_info.port_id),
                         is_input=True,
@@ -218,7 +218,7 @@ class PimidiPort(Port):
                     existing_port.is_output = True
                 else:
                     ports.append(
-                        PimidiPortInfo(
+                        MidiPortInfo(
                             name=port_info.port_name,
                             device_id=str(port_info.port_id),
                             is_input=False,
@@ -236,7 +236,7 @@ class PimidiPort(Port):
 
     @classmethod
     def create_from_info(
-        cls, port_info: PimidiPortInfo, direction: PortDirection
+        cls, port_info: MidiPortInfo, direction: PortDirection
     ) -> "PimidiPort":
         """Create a PimidiPort from PimidiPortInfo"""
         return cls(
@@ -248,23 +248,23 @@ class PimidiManager:
     """Manager for pimidi ports and MIDI communication"""
 
     def __init__(self):
-        self.ports: List[PimidiPort] = []
-        self.available_ports: List[PimidiPortInfo] = []
+        self.ports: List[MidiPort] = []
+        self.available_ports: List[MidiPortInfo] = []
 
-    def discover_ports(self) -> List[PimidiPortInfo]:
+    def discover_ports(self) -> List[MidiPortInfo]:
         """Discover available MIDI ports using pimidi"""
-        self.available_ports = PimidiPort.get_available_ports()
+        self.available_ports = MidiPort.get_available_ports()
         return self.available_ports
 
     def create_port(
-        self, port_info: PimidiPortInfo, direction: PortDirection
-    ) -> Optional[PimidiPort]:
+        self, port_info: MidiPortInfo, direction: PortDirection
+    ) -> Optional[MidiPort]:
         """Create a port from port info"""
-        port = PimidiPort.create_from_info(port_info, direction)
+        port = MidiPort.create_from_info(port_info, direction)
         self.ports.append(port)
         return port
 
-    def get_port_by_name(self, name: str) -> Optional[PimidiPort]:
+    def get_port_by_name(self, name: str) -> Optional[MidiPort]:
         """Get a port by name"""
         for port in self.ports:
             if port.name == name:

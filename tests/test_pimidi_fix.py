@@ -27,7 +27,7 @@ def test_imports():
         
         # Test PimidiPort class import (without instantiating due to missing pimidipy)
         print("\nTesting PimidiPort class import...")
-        from sequencer.midi.pimidi.port import PimidiPort, PimidiManager, PimidiPortInfo
+        from sequencer.midi.pimidi.port import MidiPort, PimidiManager, MidiPortInfo
         print("✅ PimidiPort class import successful")
         
         print("\n🎉 All imports working correctly!")

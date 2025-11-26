@@ -7,12 +7,7 @@ from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Optional, Callable
 from dataclasses import dataclass
 
-
-class PortDirection(Enum):
-    """Port direction - INPUT, OUTPUT, or BIDIRECTIONAL"""
-    INPUT = "input"
-    OUTPUT = "output"
-    BIDIRECTIONAL = "bidirectional"
+from pimidipy import PortDirection
 
 
 class MidiMessageType(Enum):
@@ -117,7 +112,7 @@ class Port(ABC):
 class MockPort(Port):
     """Mock port for testing and development"""
     
-    def __init__(self, name: str = "Mock Port", direction: PortDirection = PortDirection.BIDIRECTIONAL):
+    def __init__(self, name: str = "Mock Port", direction: PortDirection = PortDirection.BOTH):
         super().__init__(name, direction)
         self.sent_messages: List[MidiMessage] = []
         self._is_available = True
@@ -207,11 +202,11 @@ class PortManager:
     
     def get_input_ports(self) -> List[Port]:
         """Get all input ports"""
-        return [p for p in self.ports.values() if p.direction in (PortDirection.INPUT, PortDirection.BIDIRECTIONAL)]
+        return [p for p in self.ports.values() if p.direction in (PortDirection.INPUT, PortDirection.BOTH)]
     
     def get_output_ports(self) -> List[Port]:
         """Get all output ports"""
-        return [p for p in self.ports.values() if p.direction in (PortDirection.OUTPUT, PortDirection.BIDIRECTIONAL)]
+        return [p for p in self.ports.values() if p.direction in (PortDirection.OUTPUT, PortDirection.BOTH)]
     
     def send_to_all_outputs(self, message: MidiMessage) -> int:
         """Send a message to all output ports"""
